@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Berkas Santri</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{font-family:Poppins,sans-serif;box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+}
+.card{
+  width:100%;
+  max-width:420px;
+  background:rgba(255,255,255,.1);
+  backdrop-filter:blur(16px);
+  border-radius:22px;
+  padding:28px;
+  color:#fff;
+  box-shadow:0 30px 60px rgba(0,0,0,.45);
+  animation:fade .9s ease;
+}
+@keyframes fade{
+  from{opacity:0;transform:translateY(40px)}
+  to{opacity:1;transform:translateY(0)}
+}
+h2{text-align:center;margin-bottom:18px}
+label{font-size:13px}
+input{
+  width:100%;
+  padding:12px;
+  margin:6px 0 14px;
+  border:none;
+  border-radius:14px;
+}
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:16px;
+  background:linear-gradient(135deg,#00e676,#00c853);
+  color:#fff;
+  font-size:15px;
+  cursor:pointer;
+  transition:.3s;
+}
+button:hover{transform:scale(1.05)}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Upload Berkas Santri</h2>
+
+<form id="uploadForm">
+<label>Nama Lengkap</label>
+<input type="text" name="nama" required>
+
+<label>Foto Santri</label>
+<input type="file" id="foto" accept="image/*" required>
+
+<label>Kartu Keluarga (KK)</label>
+<input type="file" id="kk" accept="image/*,application/pdf" required>
+
+<label>Akta Kelahiran</label>
+<input type="file" id="akta" accept="image/*,application/pdf" required>
+
+<label>Ijazah</label>
+<input type="file" id="ijazah" accept="image/*,application/pdf">
+
+<button type="submit">Upload Berkas</button>
+</form>
+</div>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbynlGn-4QuNSjNXj-etWmJaDiU63KvCkQBV1CgKz-OBWMmRQj9LXhBsvnkPSqfyVzoS/exec";
+
+function toBase64(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(r.result);
+    r.onerror = err=>reject(err);
+    r.readAsDataURL(file);
+  });
+}
+
+document.getElementById("uploadForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const data = new FormData(e.target);
+
+  data.append("foto",   await toBase64(document.getElementById("foto").files[0]));
+  data.append("kk",     await toBase64(document.getElementById("kk").files[0]));
+  data.append("akta",   await toBase64(document.getElementById("akta").files[0]));
+  if(document.getElementById("ijazah").files[0]){
+    data.append("ijazah", await toBase64(document.getElementById("ijazah").files[0]));
+  }
+
+  fetch(scriptURL,{method:"POST",body:data})
+    .then(r=>r.text())
+    .then(r=>{
+      alert("✅ Berkas berhasil diupload");
+      e.target.reset();
+    })
+    .catch(()=>alert("❌ Upload gagal"));
+});
+</script>
+
+</body>
+</html>
